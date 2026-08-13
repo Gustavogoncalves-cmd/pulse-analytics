@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 
-import { AppError, ValidationError } from '../utils/AppError';
 import logger from '../config/logger';
+import { AppError, ValidationError } from '../utils/AppError';
 
 interface ErrorResponse {
   success: boolean;

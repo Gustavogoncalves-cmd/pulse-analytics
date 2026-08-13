@@ -1,5 +1,11 @@
-// Zod schema for environment validation
+// Zod schema for environment validation.
+// dotenv is loaded here (not in server.ts) because ES import statements are
+// hoisted: any module that calls getEnv() at import time would otherwise run
+// before a dotenv.config() sitting in the entrypoint body.
+import dotenv from 'dotenv';
 import { z } from 'zod';
+
+dotenv.config();
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),

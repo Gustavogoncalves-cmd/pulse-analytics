@@ -5,11 +5,17 @@ import logger from './logger';
 
 const { NODE_ENV } = getEnv();
 
-const prismaClient = new PrismaClient(
-  NODE_ENV === 'development'
-    ? { log: ['query', 'info', 'warn', 'error'] }
-    : { log: ['error'] },
-);
+const prismaClient = new PrismaClient({
+  log:
+    NODE_ENV === 'development'
+      ? [
+          { emit: 'event', level: 'query' },
+          { emit: 'event', level: 'info' },
+          { emit: 'event', level: 'warn' },
+          { emit: 'event', level: 'error' },
+        ]
+      : [{ emit: 'event', level: 'error' }],
+});
 
 prismaClient.$on('error', (e) => {
   logger.error('Prisma error:', e);

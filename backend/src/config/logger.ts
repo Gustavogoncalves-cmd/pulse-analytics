@@ -13,10 +13,13 @@ const logFormat = winston.format.combine(
 const consoleFormat = winston.format.combine(
   winston.format.colorize(),
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-  winston.format.printf(({ timestamp, level, message, ...meta }) => {
-    return `${timestamp} [${level}]: ${message}${
-      Object.keys(meta).length ? `\n${JSON.stringify(meta, null, 2)}` : ''
-    }`;
+  winston.format.printf((info) => {
+    const { timestamp, level, message, ...meta } = info;
+    const ts = typeof timestamp === 'string' ? timestamp : new Date().toISOString();
+    const msg = typeof message === 'string' ? message : JSON.stringify(message);
+    const extra = Object.keys(meta).length ? `\n${JSON.stringify(meta, null, 2)}` : '';
+
+    return `${ts} [${level}]: ${msg}${extra}`;
   }),
 );
 
