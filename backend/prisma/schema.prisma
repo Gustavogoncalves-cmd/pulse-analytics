@@ -1,0 +1,173 @@
+// Pulse Analytics — Prisma schema
+// Multi-tenant SaaS analytics platform
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+  OWNER
+}
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum MetricType {
+  REVENUE
+  USERS
+  ORDERS
+  CONVERSION
+  CUSTOM
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  INVITE
+  ROLE_CHANGE
+  PLAN_CHANGE
+}
+
+// ─────────────────────────────────────────────
+// Models
+// ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String?
+  googleId      String?   @unique
+  avatar        String?
+  role          Role      @default(USER)
+  emailVerified Boolean   @default(false)
+  isLocked      Boolean   @default(false)
+  failedAttempts Int      @default(0)
+  lockedUntil   DateTime?
+
+  tenantId      String?
+  tenant        Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  payments      Payment[]
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([tenantId])
+  @@index([email])
+}
+
+model Tenant {
+  id                  String   @id @default(cuid())
+  name                String
+  slug                String   @unique
+  plan                Plan     @default(FREE)
+  stripeCustomerId    String?  @unique
+  stripeSubscriptionId String? @unique
+  trialEndsAt         DateTime?
+
+  users               User[]
+  metrics             Metric[]
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  deletedAt           DateTime?
+
+  @@index([slug])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  tenantId        String
+  stripePaymentId String?       @unique
+  stripeInvoiceId String?
+  amount          Int
+  currency        String        @default("brl")
+  status          PaymentStatus @default(PENDING)
+  description     String?
+
+  createdAt       DateTime      @default(now())
+
+  @@index([userId])
+  @@index([tenantId])
+  @@index([status])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  replacedBy String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Metric {
+  id        String     @id @default(cuid())
+  tenantId  String
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type      MetricType
+  value     Float
+  label     String?
+  recordedAt DateTime
+
+  createdAt DateTime    @default(now())
+
+  @@index([tenantId, type, recordedAt])
+  @@index([tenantId])
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tenantId  String?
+  action    AuditAction
+  entity    String?
+  entityId  String?
+  metadata  Json?
+  ip        String?
+  userAgent String?
+
+  createdAt DateTime    @default(now())
+
+  @@index([userId])
+  @@index([tenantId])
+  @@index([action])
+}
