@@ -1,11 +1,9 @@
 # Pulse Analytics
 
-![Pulse Analytics Banner](docs/banner.png)
-
 > **SaaS Dashboard Platform** — Landing page 3D premium + Dashboard inteligente para pequenos negócios.
 
-[![CI](https://github.com/usuario/pulse-analytics/workflows/CI/badge.svg)](https://github.com/usuario/pulse-analytics/actions)
-[![Security](https://github.com/usuario/pulse-analytics/workflows/Security/badge.svg)](https://github.com/usuario/pulse-analytics/actions)
+[![CI](https://github.com/Gustavogoncalves-cmd/pulse-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/Gustavogoncalves-cmd/pulse-analytics/actions/workflows/ci.yml)
+[![Security](https://github.com/Gustavogoncalves-cmd/pulse-analytics/actions/workflows/security.yml/badge.svg)](https://github.com/Gustavogoncalves-cmd/pulse-analytics/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
@@ -86,7 +84,7 @@ Pulse Analytics é uma plataforma SaaS B2B completa que oferece dashboard inteli
 
 ```bash
 # Clone the repository
-git clone https://github.com/usuario/pulse-analytics.git
+git clone https://github.com/Gustavogoncalves-cmd/pulse-analytics.git
 cd pulse-analytics
 
 # Start infrastructure (PostgreSQL + Redis)
@@ -95,27 +93,30 @@ docker compose up -d
 # Backend setup
 cd backend
 cp .env.example .env
-# Edit .env with your credentials
+# Edit .env — generate secrets with: openssl rand -hex 32
 npm install
-npx prisma migrate dev --name init
-npx prisma db seed
-npm run dev
+npx prisma migrate deploy   # applies the committed migrations
+npx prisma generate
+npx prisma db seed          # demo tenant + admin user
+npm run dev                 # http://localhost:3001
 
-# Frontend setup (in another terminal)
-cd ../frontend
-cp .env.example .env
-npm install
-npm run dev
+# Frontend — scaffolded in Phase 4
 ```
 
+**Seed credentials:** `admin@pulseanalytics.dev` / `Admin@123456` (tenant `acme-demo`)
+
 ### Access Points
-| Service | URL |
-|---------|-----|
-| Frontend (Landing) | http://localhost:3000 |
-| Frontend (Dashboard) | http://localhost:3000/dashboard |
-| Backend API | http://localhost:3001 |
-| API Docs (Swagger) | http://localhost:3001/api/docs |
-| Prisma Studio | `npx prisma studio` (from backend/) |
+| Service | URL | Status |
+|---------|-----|--------|
+| Backend API — health | http://localhost:3001/health | ✅ live |
+| Prisma Studio | `npx prisma studio` (from `backend/`) | ✅ live |
+| API Docs (Swagger) | http://localhost:3001/api/docs | Phase 2 |
+| Frontend (Landing) | http://localhost:3000 | Phase 4 |
+| Frontend (Dashboard) | http://localhost:3000/dashboard | Phase 6 |
+
+> **Current state:** Phase 1 complete. The backend boots, connects to PostgreSQL and Redis,
+> and serves `/health`; business endpoints arrive in Phase 2. The frontend is a placeholder
+> until Phase 4. Everything above marked with a phase is planned, not built.
 
 ---
 
@@ -207,7 +208,7 @@ See [DEPLOYMENT.md](docs/DEPLOYMENT.md) for production deployment instructions.
 
 ## 🗺️ Roadmap
 
-- [ ] Phase 1: Setup & Infrastructure ✅
+- [x] Phase 1: Setup & Infrastructure
 - [ ] Phase 2: Backend Core (Auth, Multi-tenancy)
 - [ ] Phase 3: Backend Features (Stripe, Dashboard API)
 - [ ] Phase 4: Frontend Base (Next.js, Tailwind, Auth)
@@ -237,7 +238,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👤 Author
 
-**Gustavo** — [GitHub](https://github.com/usuario) | [LinkedIn](https://linkedin.com/in/usuario)
+**Gustavo Gonçalves** — [GitHub](https://github.com/Gustavogoncalves-cmd)
 
 ---
 
